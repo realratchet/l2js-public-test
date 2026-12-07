@@ -147,9 +147,6 @@ html body > viewport.asset-source button:disabled { opacity: 0.55; }
 
 html body > viewport.asset-source pre {
     margin: 12px 0 0;
-    border-left-color: var(--gold-dim);
-    color: var(--gold);
-    background: #211b13;
     font: inherit;
     overflow-wrap: anywhere;
 }
