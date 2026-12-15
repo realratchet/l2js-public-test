@@ -113,7 +113,7 @@ html body > dialog.hosted-asset-notice a {
     overflow-wrap: anywhere;
 }
 
-html body > viewport.asset-source :is(.choose, .continue) {
+html body > viewport.asset-source :is(.choose, .choose-system, .continue) {
     grid-column: 1 / -1;
     min-height: 68px;
     border-color: var(--gold);
