@@ -107,31 +107,52 @@
 
     tick();
 
-    const elLore = document.querySelector(".lore-text");
-    const elChapters = document.querySelector(".chapters");
-    const elCurrent = document.querySelector(".current-chapter");
-    const headings = [...elLore.querySelectorAll("h3")];
-    const links = [...elChapters.querySelectorAll("a")];
+    async function initializeLore() {
+        const elLore = document.querySelector(".lore-text");
+        const elChapters = document.querySelector(".chapters");
+        const elCurrent = document.querySelector(".current-chapter");
 
-    function setActiveChapter(index) {
-        links.forEach((link, i) => link.classList.toggle("active", i === index));
-        elCurrent.textContent = headings[index].textContent;
-        const top = links[index].offsetTop - elChapters.offsetTop;
+        if (!elLore.querySelector("h3")) {
+            const response = await fetch("lore.html");
+            if (!response.ok) throw new Error(`Could not load the legend: HTTP ${response.status}`);
 
-        if (top < elChapters.scrollTop || top + links[index].offsetHeight > elChapters.scrollTop + elChapters.clientHeight)
-            elChapters.scrollTop = top - elChapters.clientHeight / 2;
+            const fragment = document.createElement("template");
+            fragment.innerHTML = await response.text();
+            elLore.replaceChildren(...fragment.content.querySelector(".lore-text").childNodes);
+            elChapters.replaceChildren(...fragment.content.querySelector(".chapters").childNodes);
+        }
+
+        const headings = [...elLore.querySelectorAll("h3")];
+        const links = [...elChapters.querySelectorAll("a")];
+
+        function setActiveChapter(index) {
+            links.forEach((link, i) => link.classList.toggle("active", i === index));
+            elCurrent.textContent = headings[index].textContent;
+            const top = links[index].offsetTop - elChapters.offsetTop;
+
+            if (top < elChapters.scrollTop || top + links[index].offsetHeight > elChapters.scrollTop + elChapters.clientHeight)
+                elChapters.scrollTop = top - elChapters.clientHeight / 2;
+        }
+
+        function updateActiveChapter() {
+            let index = 0;
+
+            headings.forEach((heading, i) => { if (heading.getBoundingClientRect().top < window.innerHeight * 0.35) index = i; });
+
+            if (!links[index].classList.contains("active")) setActiveChapter(index);
+        }
+
+        const initialChapter = headings.find(heading => `#${heading.id}` === window.location.hash);
+        if (initialChapter) initialChapter.scrollIntoView({ behavior: "instant" });
+
+        window.addEventListener("scroll", updateActiveChapter, { passive: true });
+        updateActiveChapter();
     }
 
-    function updateActiveChapter() {
-        let index = 0;
-
-        headings.forEach((heading, i) => { if (heading.getBoundingClientRect().top < window.innerHeight * 0.35) index = i; });
-
-        if (!links[index].classList.contains("active")) setActiveChapter(index);
-    }
-
-    window.addEventListener("scroll", updateActiveChapter, { passive: true });
-    updateActiveChapter();
+    void initializeLore().catch(error => {
+        console.warn(error);
+        document.querySelector(".lore-text").textContent = "The Legend could not be loaded. Reload the page to try again.";
+    });
 
     const slides = document.querySelectorAll(".slide");
     let activeSlide = 0;
